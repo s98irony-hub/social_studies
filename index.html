@@ -1,3 +1,99 @@
+index(2)(1).html
+파일
+firebase를 통해서 DB를 연결할꺼야. firebase config 값을 줄테니 해당 값을 html 파일 안에 포함시켜줘.
+
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyCn6-TLLGpXL9667O5eiuvNIS6aIc0RG1U",
+  authDomain: "social-studies-39d79.firebaseapp.com",
+  databaseURL: "https://social-studies-39d79-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "social-studies-39d79",
+  storageBucket: "social-studies-39d79.firebasestorage.app",
+  messagingSenderId: "408626062908",
+  appId: "1:408626062908:web:6b32b876ce8943a0b2c539"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+
+26s 동안 처리함
+Firebase 설정값과 databaseURL을 HTML에 포함하고, Realtime Database 및 기존 Firestore가 함께 초기화되도록 수정했습니다. 기존 웹앱 구조와 기능은 유지했습니다. 
+
+
+index_firebase_connected.html
+
+추가된 전역 객체는 다음과 같습니다.
+
+window.firebaseApp
+window.realtimeDb
+window.firestoreDb
+window.firebaseConfig
+현재 학생 활동 데이터의 저장·조회는 여전히 localStorage를 사용합니다. 이번 파일은 Firebase 연결 준비까지 적용된 상태이며, 여러 학생의 데이터를 교사용 대시보드에서 실시간 공유하려면 db(), setDb(), 저장·삭제 함수들을 Realtime Database 방식으로 변경해야 합니다.
+
+더 효과적인 요청 예시
+
+첨부한 HTML의 localStorage 저장 방식을 Firebase Realtime Database로 완전히 변경해줘. 모둠별 데이터 저장·수정·실시간 조회·삭제·교사용 대시보드 자동 갱신까지 구현하고, 데이터 경로는 submissions/{학급}/{모둠명}/{사례ID} 구조로 만들어줘. 오류 처리와 연결 상태 표시도 추가해줘.
+
+
+
+index_firebase_connected.html
+HTML
+
+
+firebase에 데이터는 Reatime Database 형태로 다음 URL에 저장해줘.
+
+https://social-studies-39d79-default-rtdb.asia-southeast1.firebasedatabase.app/
+
+48s 동안 처리함
+Firebase Realtime Database에 데이터가 저장되도록 HTML을 수정했습니다. 기존 localStorage 저장 방식은 제거했습니다.
+
+저장 경로:
+
+https://social-studies-39d79-default-rtdb.asia-southeast1.firebasedatabase.app/
+└─ culture_consensus_app_v1
+   └─ submissions
+      └─ {고유 ID}
+적용된 기능은 다음과 같습니다.
+
+학생 모둠 정보 및 탐구 결과 Firebase 저장
+
+임시 저장 및 최종 제출 데이터 실시간 반영
+
+여러 기기에서 교사용 대시보드 공동 조회
+
+AI 피드백 결과 Firebase 저장
+
+시연 데이터 Firebase 생성
+
+전체 데이터 Firebase 삭제
+
+CSV 다운로드 시 Firebase 최신 데이터 사용
+
+Realtime Database 변경 사항 자동 감지 및 화면 갱신
+
+index_realtime_database.html
+
+Firebase Console의 Realtime Database → Rules에서 읽기·쓰기 권한이 차단되어 있으면 저장되지 않습니다. 수업 테스트 단계에서는 다음 규칙을 사용할 수 있습니다.
+
+{
+  "rules": {
+    "culture_consensus_app_v1": {
+      ".read": true,
+      ".write": true
+    }
+  }
+}
+이 규칙은 URL을 아는 사람이 데이터를 읽거나 수정할 수 있으므로 실제 운영 전에는 Firebase Authentication을 연동하는 것이 안전합니다.
+
+더 효과적인 요청 예시
+
+현재 Realtime Database가 연결된 HTML에 학생용과 교사용 로그인을 추가해줘. 학생은 자기 모둠 데이터만 저장·수정할 수 있고, 교사는 모든 학급 데이터를 조회·삭제·CSV 다운로드할 수 있도록 Firebase Authentication과 Database Rules까지 함께 작성해줘.
+
 <!doctype html>
 <html lang="ko">
 <head>
@@ -40,7 +136,7 @@
 <section id="student" class="panel active">
   <div class="hero">
     <div><h2>낯선 문화는 어디까지 존중해야 할까?</h2><p>문화의 형성 배경과 사회적 의미를 먼저 이해하고, 인권·생명·평등 등 보편 윤리 기준으로 비판적으로 검토하여 모둠 합의안을 작성합니다.</p><div class="question">핵심 원칙: 문화 상대주의는 ‘무조건 인정’이 아니라, 맥락 이해 후 보편 윤리 기준으로 성찰하는 균형적 태도입니다.</div></div>
-    <div class="lesson-meta"><div class="meta"><b>대상</b><span>고1 · 모둠 탐구</span></div><div class="meta"><b>수업 흐름</b><span>탐색 → 토론 → 성찰</span></div><div class="meta"><b>평가</b><span>근거·균형·윤리·합의</span></div><div class="meta"><b>저장 방식</b><span>브라우저 자동 저장</span></div></div>
+    <div class="lesson-meta"><div class="meta"><b>대상</b><span>고1 · 모둠 탐구</span></div><div class="meta"><b>수업 흐름</b><span>탐색 → 토론 → 성찰</span></div><div class="meta"><b>평가</b><span>근거·균형·윤리·합의</span></div><div class="meta"><b>저장 방식</b><span>Firebase 실시간 저장</span></div></div>
   </div>
   <div class="grid">
     <aside>
@@ -86,34 +182,29 @@
 
 <div id="overlay" class="overlay"></div><aside id="drawer" class="drawer"><button id="closeDrawer" class="btn ghost close">닫기</button><div id="drawerContent"></div></aside><div id="toast" class="toast"></div>
 
+
+
 <script type="module">
-  // Firebase SDK
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
-  import { getFirestore } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getDatabase, ref, set, onValue, remove } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-database.js";
 
-  // Firebase configuration
-  const firebaseConfig = {
-    apiKey: "AIzaSyCn6-TLLGpXL9667O5eiuvNIS6aIc0RG1U",
-    authDomain: "social-studies-39d79.firebaseapp.com",
-    projectId: "social-studies-39d79",
-    storageBucket: "social-studies-39d79.firebasestorage.app",
-    messagingSenderId: "408626062908",
-    appId: "1:408626062908:web:6b32b876ce8943a0b2c539"
-  };
+const firebaseConfig = {
+  apiKey: "AIzaSyCn6-TLLGpXL9667O5eiuvNIS6aIc0RG1U",
+  authDomain: "social-studies-39d79.firebaseapp.com",
+  databaseURL: "https://social-studies-39d79-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "social-studies-39d79",
+  storageBucket: "social-studies-39d79.firebasestorage.app",
+  messagingSenderId: "408626062908",
+  appId: "1:408626062908:web:6b32b876ce8943a0b2c539"
+};
 
-  // Initialize Firebase and Firestore
-  const firebaseApp = initializeApp(firebaseConfig);
-  const firestoreDb = getFirestore(firebaseApp);
+const firebaseApp = initializeApp(firebaseConfig);
+const realtimeDb = getDatabase(firebaseApp);
+const DATA_PATH = 'culture_consensus_app_v1/submissions';
+const submissionsRef = ref(realtimeDb, DATA_PATH);
+let databaseRows = [];
+let firebaseReady = false;
 
-  // 기존 일반 스크립트에서도 사용할 수 있도록 전역 객체에 등록
-  window.firebaseApp = firebaseApp;
-  window.firestoreDb = firestoreDb;
-  window.firebaseConfig = firebaseConfig;
-
-  console.info("Firebase와 Firestore가 초기화되었습니다.");
-</script>
-
-<script>
 const CASES=[
  {id:'case1',tag:'의례·전통',title:'조혼 관습과 교육권',situation:'A지역에서는 가족 간 결속과 경제적 안정을 이유로 청소년의 이른 결혼을 전통으로 유지해 왔다. 일부 주민은 공동체의 정체성을 존중해야 한다고 주장하지만, 당사자의 교육 중단과 자유로운 의사결정 제한 문제가 제기된다.'},
  {id:'case2',tag:'복장·종교',title:'종교적 복장과 학교 규칙',situation:'B학교는 학생 안전과 통일된 생활지도를 위해 모자와 얼굴을 가리는 복장을 제한한다. 특정 종교 학생들은 신앙 실천의 일부인 복장을 허용해 달라고 요청한다. 학교 공동체는 종교의 자유, 안전, 소통권을 함께 고려해야 한다.'},
@@ -121,14 +212,24 @@ const CASES=[
  {id:'case4',tag:'가족·성평등',title:'가사 역할의 성별 분담',situation:'D지역에서는 남성과 여성의 역할을 엄격히 구분하는 가족 관습이 사회 안정에 기여한다고 여긴다. 반면 여성의 교육·취업 선택을 제한하고 돌봄 부담을 한쪽에 집중시킨다는 문제가 제기된다.'},
  {id:'case5',tag:'환경·생계',title:'전통 사냥과 생태 보전',situation:'E원주민 공동체는 생계와 정체성 유지를 위해 전통 사냥을 이어 왔다. 최근 멸종위기종 감소가 심각해지자 정부는 전면 금지를 검토하고 있다. 문화권·생존권과 생태적 책임을 조정할 합의가 필요하다.'}
 ];
-const KEY='culture_consensus_app_v1'; let currentCase='case1'; let currentId=null;
+let currentCase='case1'; let currentId=null;
 // 교사용 생성형 AI 피드백 API 설정: 추후 발급받은 값으로 입력하세요.
 const AI_API_KEY='';
 const AI_API_URL=''; // 예: OpenAI 호환 chat/completions 엔드포인트
 const AI_MODEL='';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-function db(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}}
-function setDb(v){localStorage.setItem(KEY,JSON.stringify(v))}
+function db(){return databaseRows}
+function rowsToFirebaseObject(rows){return Object.fromEntries(rows.filter(r=>r?.id).map(r=>[r.id,r]))}
+async function setDb(v){
+  databaseRows=[...v];
+  renderDashboard();
+  try{
+    await set(submissionsRef, rowsToFirebaseObject(databaseRows));
+  }catch(error){
+    console.error('Realtime Database 저장 오류:',error);
+    toast('Firebase 저장에 실패했습니다. 데이터베이스 규칙을 확인하세요.');
+  }
+}
 function esc(s=''){return String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
 function toast(t){$('#toast').textContent=t;$('#toast').classList.add('on');setTimeout(()=>$('#toast').classList.remove('on'),1800)}
 function renderCases(){ $('#caseList').innerHTML=CASES.map(c=>`<button class="case-btn ${c.id===currentCase?'active':''}" data-case="${c.id}"><b>${c.title}</b><small>${c.tag}</small></button>`).join(''); $$('.case-btn').forEach(b=>b.onclick=()=>{save(false);currentCase=b.dataset.case;currentId=null;renderCases();renderCase();loadMatchingDraft()}) }
@@ -180,8 +281,31 @@ function seed(){let names=[['1학년 1반','가온 1조'],['1학년 1반','누�
 function demo(){let c=CASES.find(x=>x.id===currentCase);$('#source1').value='국가인권위원회·국제기구 관련 자료';$('#source2').value='대학 연구소 또는 공신력 있는 언론의 해설 자료';$('#context').value=`${c.title}와 관련된 관습은 공동체의 역사적 환경과 사회 구조 속에서 형성되었으며, 구성원의 소속감과 질서 유지 기능을 수행해 왔다. 그러나 현재의 사회 조건과 개인의 권리 기준이 변화했으므로, 전통의 의미와 실제 영향은 구분하여 검토해야 한다.`;$('#respect').value='공동체의 역사와 정체성을 나타내는 상징, 구성원 간 연대와 책임을 확인하는 의미는 존중할 수 있다.';$('#critique').value='당사자의 자유로운 동의가 없거나 생명·안전·평등·교육권을 침해하는 강제적 요소는 보편 윤리 기준에서 제한하고 대체해야 한다.';$('#consensus').value='우리는 이 문화의 역사적 배경과 공동체적 의미는 존중해야 한다고 판단한다. 다만 개인의 자기결정권, 생명과 안전, 평등을 침해하는 방식은 그대로 인정할 수 없다. 당사자의 자발적 동의, 안전 기준, 대체 절차를 마련하는 조건으로 상징적 요소를 계승하는 것이 타당하다.';$('#minority').value='일부 구성원은 외부 기준의 일방적 적용을 우려했으며, 공동체가 개선 절차에 직접 참여해야 한다고 제안했다.';counts()}
 $$('.tab').forEach(t=>t.onclick=()=>{$$('.tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');$$('.panel').forEach(p=>p.classList.remove('active'));$('#'+t.dataset.tab).classList.add('active');if(t.dataset.tab==='teacher')renderDashboard()});
 $('#saveTeam').onclick=()=>{if(validateBase()){save(false);loadMatchingDraft();toast('모둠 정보가 저장되었습니다.')}};$('#saveDraft').onclick=()=>save(true);$('#getFeedback').onclick=feedback;$('#submitWork').onclick=()=>{let d=formData();if(!validateBase())return;if(d.context.length<60||d.consensus.length<100||!d.source1||!d.source2){toast('출처 2개, 맥락 설명, 최종 합의안을 충실히 작성하세요.');return}if(!db().find(x=>x.id===d.id)?.feedback){let f=aiEvaluate(d),rows=db(),idx=rows.findIndex(x=>x.id===d.id);d.feedback=f;if(idx>=0)rows[idx]={...rows[idx],...d};else rows.push({...d,status:'작성 중'});setDb(rows);showFeedback(f)}save(true,'제출 완료')};
-$('#exportCsv').onclick=csv;$('#seedData').onclick=seed;$('#resetData').onclick=()=>{if(confirm('모든 모둠 데이터를 삭제할까요?')){localStorage.removeItem(KEY);renderDashboard();toast('삭제했습니다.')}};$('#classFilter').onchange=renderDashboard;$('#closeDrawer').onclick=closeDrawer;$('#overlay').onclick=closeDrawer;$('#loadDemo').onclick=demo;['context','consensus'].forEach(id=>$('#'+id).addEventListener('input',counts));
+$('#exportCsv').onclick=csv;$('#seedData').onclick=seed;$('#resetData').onclick=async()=>{if(confirm('Firebase에 저장된 모든 모둠 데이터를 삭제할까요?')){try{await remove(submissionsRef);databaseRows=[];renderDashboard();toast('Firebase 데이터를 삭제했습니다.')}catch(error){console.error(error);toast('데이터 삭제에 실패했습니다.')}}};$('#classFilter').onchange=renderDashboard;$('#closeDrawer').onclick=closeDrawer;$('#overlay').onclick=closeDrawer;$('#loadDemo').onclick=demo;['context','consensus'].forEach(id=>$('#'+id).addEventListener('input',counts));
 renderCases();renderCase();renderDashboard();
+
+onValue(submissionsRef,(snapshot)=>{
+  const value=snapshot.val()||{};
+  databaseRows=Object.values(value).filter(Boolean);
+  firebaseReady=true;
+  renderDashboard();
+  loadMatchingDraft();
+  console.info(`Realtime Database 동기화 완료: ${databaseRows.length}건`);
+},(error)=>{
+  console.error('Realtime Database 읽기 오류:',error);
+  toast('Firebase 연결에 실패했습니다. 데이터베이스 규칙과 네트워크를 확인하세요.');
+});
+
+window.firebaseApp=firebaseApp;
+window.realtimeDb=realtimeDb;
+window.firebaseConfig=firebaseConfig;
+window.firebaseDataPath=DATA_PATH;
 </script>
 </body>
 </html>
+
+index_realtime_database.html
+HTML
+
+
+
