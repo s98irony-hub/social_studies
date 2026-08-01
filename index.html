@@ -40,7 +40,7 @@
 <section id="student" class="panel active">
   <div class="hero">
     <div><h2>낯선 문화는 어디까지 존중해야 할까?</h2><p>문화의 형성 배경과 사회적 의미를 먼저 이해하고, 인권·생명·평등 등 보편 윤리 기준으로 비판적으로 검토하여 모둠 합의안을 작성합니다.</p><div class="question">핵심 원칙: 문화 상대주의는 ‘무조건 인정’이 아니라, 맥락 이해 후 보편 윤리 기준으로 성찰하는 균형적 태도입니다.</div></div>
-    <div class="lesson-meta"><div class="meta"><b>대상</b><span>고1 · 모둠 탐구</span></div><div class="meta"><b>수업 흐름</b><span>탐색 → 토론 → 성찰</span></div><div class="meta"><b>평가</b><span>근거·균형·윤리·합의</span></div><div class="meta"><b>저장 방식</b><span>브라우저 자동 저장</span></div></div>
+    <div class="lesson-meta"><div class="meta"><b>대상</b><span>고1 · 모둠 탐구</span></div><div class="meta"><b>수업 흐름</b><span>탐색 → 토론 → 성찰</span></div><div class="meta"><b>평가</b><span>근거·균형·윤리·합의</span></div><div class="meta"><b>저장 방식</b><span>Firebase 실시간 저장</span></div></div>
   </div>
   <div class="grid">
     <aside>
@@ -49,104 +49,155 @@
         <label>학급</label><input id="className" class="field" placeholder="예: 1학년 3반" />
         <label>모둠명</label><input id="teamName" class="field" placeholder="예: 문화탐정 2조" />
         <label>참여 학생</label><input id="members" class="field" placeholder="이름을 쉼표로 구분" />
-        <button id="saveTeam" class="btn secondary" style="width:100%;margin-top:12px">모둠 정보 저장</button>
+        <button id="saveTeam" class="btn secondary" style="width:100%;margin-top:12px">모둠 정보 확인/불러오기</button>
       </div>
       <div class="card" style="margin-top:14px"><h3>문화 사례 선택</h3><div id="caseList" class="case-list"></div></div>
     </aside>
     <section class="card">
-      <div class="stepper"><span class="step on">1 사례 이해</span><span class="step">2 자료 검증</span><span class="step">3 관점 비교</span><span class="step">4 합의안</span><span class="step">5 AI 성찰</span></div>
-      <div class="case-head"><div><span id="caseTag" class="case-tag"></span><h2 id="caseTitle" style="margin:8px 0 0"></h2></div><button id="loadDemo" class="btn ghost">예시 입력</button></div>
-      <div id="caseSituation" class="situation"></div>
-      <div class="rubric"><div><b>① 맥락 이해</b>형성 배경·기능·의미</div><div><b>② 출처 검증</b>2개 이상 자료 교차 확인</div><div><b>③ 보편 윤리</b>인권·생명·평등 기준</div><div><b>④ 균형적 판단</b>존중과 비판의 구분</div></div>
-
-      <h3>1. 자료 탐색 및 출처 검증</h3>
-      <div class="source-row"><div><label>출처 1 URL 또는 자료명</label><input id="source1" class="field" placeholder="공신력 있는 자료" /></div><div><label>출처 2 URL 또는 자료명</label><input id="source2" class="field" placeholder="서로 다른 출처" /></div></div>
-      <label>문화의 형성 배경·사회적 기능·의미</label><textarea id="context" class="field" maxlength="700" placeholder="사실과 해석을 구분하여 작성하세요."></textarea><div class="counter"><span id="contextCount">0</span>/700</div>
-
-      <h3>2. 모둠 합의안 작성</h3>
-      <div class="consensus-grid">
-        <div><label>상대주의 관점에서 존중할 부분</label><textarea id="respect" class="field" maxlength="500"></textarea></div>
-        <div><label>보편 윤리 기준으로 비판·수정할 부분</label><textarea id="critique" class="field" maxlength="500"></textarea></div>
-        <div class="full"><label>최종 합의안</label><textarea id="consensus" class="field" maxlength="900" placeholder="‘우리는 …라고 판단한다. 그 이유는 …이며, 다만 …는 … 기준에서 개선되어야 한다.’와 같이 근거를 포함해 작성하세요."></textarea><div class="counter"><span id="consensusCount">0</span>/900</div></div>
-        <div class="full"><label>합의 과정에서 남은 쟁점 또는 소수 의견</label><textarea id="minority" class="field" maxlength="400"></textarea></div>
+      <div class="stepper"><span class="step on">1 사례 이해</span><span class="step">2 관점별 분석</span><span class="step">3 종합 합의안</span><span class="step">4 AI 피드백</span></div>
+      <div id="caseView"></div>
+      <div id="draftForm" style="display:none;margin-top:20px;border-top:2px dashed var(--line);padding-top:20px">
+        <label>[1/4] 발생 맥락 (상대주의 접근) <span class="hint">- 왜 이런 문화가 생겼을까요?</span></label>
+        <textarea id="val_context" class="field"></textarea><div class="counter"><span id="len_context">0</span>/200자</div>
+        <div class="source-row">
+          <div><label>[2/4] 문제 제기 (보편 윤리) <span class="hint">- 인권이나 생명 존중 측면의 문제는?</span></label><textarea id="val_ethics" class="field"></textarea><div class="counter"><span id="len_ethics">0</span>/200자</div></div>
+          <div><label>[3/4] 당사자의 입장과 갈등 <span class="hint">- 해당 문화 구성원들은 어떤 입장일까요?</span></label><textarea id="val_conflict" class="field"></textarea><div class="counter"><span id="len_conflict">0</span>/200자</div></div>
+        </div>
+        <div class="full">
+          <label>[4/4] 모둠 최종 합의안 (대안 모색) <span class="hint">- 존중하면서도 개선할 수 있는 방안은?</span></label>
+          <textarea id="val_consensus" class="field" style="min-height:110px"></textarea><div class="counter"><span id="len_consensus">0</span>/300자</div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:14px;justify-content:flex-end">
+          <button id="saveDraftBtn" class="btn ghost">임시 저장</button><button id="submitBtn" class="btn primary">완성 후 AI 피드백 받기</button>
+        </div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button id="saveDraft" class="btn secondary">임시 저장</button><button id="getFeedback" class="btn violet">AI 피드백 받기</button><button id="submitWork" class="btn primary">최종 제출</button></div>
-      <div id="feedbackBox" class="feedback" style="display:none"></div>
+      <div id="aiFeedback" class="feedback" style="display:none"></div>
     </section>
   </div>
 </section>
 
 <section id="teacher" class="panel">
-  <div class="dash-head"><div><h2 style="margin:0">교사용 대시보드</h2><p class="hint" style="margin:5px 0 0">모둠별 진행 상황, 합의안, AI 피드백 결과를 확인하고 CSV로 내려받습니다.</p></div><div class="dash-actions"><select id="classFilter" class="field" style="width:auto"><option value="all">전체 학급</option></select><button id="exportCsv" class="btn primary">CSV 다운로드</button><button id="seedData" class="btn secondary">시연 데이터 생성</button><button id="resetData" class="btn danger">전체 데이터 삭제</button></div></div>
-  <div class="kpis"><div class="kpi"><small>등록 모둠</small><strong id="kpiTeams">0</strong></div><div class="kpi"><small>최종 제출</small><strong id="kpiSubmitted">0</strong></div><div class="kpi"><small>평균 AI 점수</small><strong id="kpiScore">0</strong></div><div class="kpi"><small>출처 2개 충족</small><strong id="kpiSources">0%</strong></div></div>
-  <div class="charts"><div class="card"><h3>평가 요소 평균</h3><div id="scoreChart"></div></div><div class="card"><h3>사례별 참여 현황</h3><div id="caseChart"></div></div></div>
-  <div class="card" style="margin-top:16px;overflow:auto"><h3>모둠별 결과</h3><table><thead><tr><th>학급/모둠</th><th>사례</th><th>상태</th><th>출처</th><th>AI 점수</th><th>최근 저장</th><th>확인</th></tr></thead><tbody id="resultRows"></tbody></table></div>
+  <div class="dash-head">
+    <div><h2 style="margin:0 0 6px">실시간 모둠 대시보드</h2><div class="hint">학생들이 제출한 합의안과 AI 피드백을 실시간(Firebase)으로 확인합니다.</div></div>
+    <div class="dash-actions"><button id="exportCsv" class="btn secondary">CSV 다운로드</button><button id="resetData" class="btn danger">초기화</button></div>
+  </div>
+  <div class="kpis"><div class="kpi"><small>참여 모둠</small><strong id="totTeams">0</strong></div><div class="kpi"><small>제출 완료</small><strong id="totDone">0</strong></div><div class="kpi"><small>평균 점수 (AI)</small><strong id="avgScore">-</strong></div><div class="kpi"><small>가장 많이 고른 주제</small><strong id="topCase" style="font-size:22px;margin-top:10px">-</strong></div></div>
+  <div class="charts"><div class="card"><h3>점수 분포</h3><div id="scoreChart"></div></div><div class="card"><h3>평가 요소별 평균 (AI)</h3><div id="criteriaChart"></div></div></div>
+  <div class="card" style="margin-top:16px;padding:0;overflow-x:auto">
+    <table><thead><tr><th>학급/모둠</th><th>주제</th><th>진행</th><th>맥락/윤리/갈등/합의 (글자수)</th><th>AI 점수</th><th>상세/재평가</th></tr></thead><tbody id="tb"></tbody></table>
+  </div>
 </section>
 </main>
 
-<div id="overlay" class="overlay"></div><aside id="drawer" class="drawer"><button id="closeDrawer" class="btn ghost close">닫기</button><div id="drawerContent"></div></aside><div id="toast" class="toast"></div>
+<div class="overlay" id="ov"></div>
+<div class="drawer" id="dr">
+  <button class="btn ghost close" id="clsDr">닫기</button>
+  <h2 id="drName" style="margin-top:0"></h2><div class="case-tag" id="drTag" style="display:inline-block"></div>
+  <div class="situation" id="drCase"></div>
+  <h4>모둠 작성 내용</h4>
+  <label>맥락 이해 (상대주의)</label><div class="field" style="background:#f8fafc" id="drContext"></div>
+  <label>보편 윤리 검토</label><div class="field" style="background:#f8fafc" id="drEthics"></div>
+  <label>갈등 분석</label><div class="field" style="background:#f8fafc" id="drConflict"></div>
+  <label>최종 합의안</label><div class="field" style="background:#f8fafc" id="drConsensus"></div>
+  <h4 style="margin-top:20px;color:#6d28d9">AI 피드백 및 루브릭 결과</h4><div id="drAi" style="background:#f5f3ff;padding:14px;border-radius:10px;border:1px solid #ddd6fe"></div>
+</div>
+<div class="toast" id="ts">저장 완료!</div>
 
-<script>
-const CASES=[
- {id:'case1',tag:'의례·전통',title:'조혼 관습과 교육권',situation:'A지역에서는 가족 간 결속과 경제적 안정을 이유로 청소년의 이른 결혼을 전통으로 유지해 왔다. 일부 주민은 공동체의 정체성을 존중해야 한다고 주장하지만, 당사자의 교육 중단과 자유로운 의사결정 제한 문제가 제기된다.'},
- {id:'case2',tag:'복장·종교',title:'종교적 복장과 학교 규칙',situation:'B학교는 학생 안전과 통일된 생활지도를 위해 모자와 얼굴을 가리는 복장을 제한한다. 특정 종교 학생들은 신앙 실천의 일부인 복장을 허용해 달라고 요청한다. 학교 공동체는 종교의 자유, 안전, 소통권을 함께 고려해야 한다.'},
- {id:'case3',tag:'공동체·인권',title:'성인식의 신체적 위험',situation:'C공동체의 성인식은 오랜 세월 구성원의 소속감과 책임감을 확인하는 의례로 이어져 왔다. 그러나 일부 절차가 심한 통증과 감염 위험을 초래해 생명·신체의 안전을 침해할 수 있다는 비판이 나온다.'},
- {id:'case4',tag:'가족·성평등',title:'가사 역할의 성별 분담',situation:'D지역에서는 남성과 여성의 역할을 엄격히 구분하는 가족 관습이 사회 안정에 기여한다고 여긴다. 반면 여성의 교육·취업 선택을 제한하고 돌봄 부담을 한쪽에 집중시킨다는 문제가 제기된다.'},
- {id:'case5',tag:'환경·생계',title:'전통 사냥과 생태 보전',situation:'E원주민 공동체는 생계와 정체성 유지를 위해 전통 사냥을 이어 왔다. 최근 멸종위기종 감소가 심각해지자 정부는 전면 금지를 검토하고 있다. 문화권·생존권과 생태적 책임을 조정할 합의가 필요하다.'}
-];
-const KEY='culture_consensus_app_v1'; let currentCase='case1'; let currentId=null;
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-function db(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}}
-function setDb(v){localStorage.setItem(KEY,JSON.stringify(v))}
-function esc(s=''){return String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
-function toast(t){$('#toast').textContent=t;$('#toast').classList.add('on');setTimeout(()=>$('#toast').classList.remove('on'),1800)}
-function renderCases(){ $('#caseList').innerHTML=CASES.map(c=>`<button class="case-btn ${c.id===currentCase?'active':''}" data-case="${c.id}"><b>${c.title}</b><small>${c.tag}</small></button>`).join(''); $$('.case-btn').forEach(b=>b.onclick=()=>{save(false);currentCase=b.dataset.case;currentId=null;renderCases();renderCase();loadMatchingDraft()}) }
-function renderCase(){const c=CASES.find(x=>x.id===currentCase);$('#caseTag').textContent=c.tag;$('#caseTitle').textContent=c.title;$('#caseSituation').textContent=c.situation;clearForm(false)}
-function clearForm(teamToo=false){['source1','source2','context','respect','critique','consensus','minority'].forEach(id=>$('#'+id).value=''); if(teamToo)['className','teamName','members'].forEach(id=>$('#'+id).value=''); $('#feedbackBox').style.display='none'; counts();}
-function formData(){return {id:currentId||crypto.randomUUID(),className:$('#className').value.trim(),teamName:$('#teamName').value.trim(),members:$('#members').value.trim(),caseId:currentCase,source1:$('#source1').value.trim(),source2:$('#source2').value.trim(),context:$('#context').value.trim(),respect:$('#respect').value.trim(),critique:$('#critique').value.trim(),consensus:$('#consensus').value.trim(),minority:$('#minority').value.trim(),updatedAt:new Date().toISOString()}}
-function validateBase(){if(!$('#className').value.trim()||!$('#teamName').value.trim()){toast('학급과 모둠명을 먼저 입력하세요.');return false}return true}
-function save(notify=true,status){if(!validateBase())return false;let rows=db(), d=formData();let idx=rows.findIndex(x=>x.id===d.id);if(idx<0)idx=rows.findIndex(x=>x.className===d.className&&x.teamName===d.teamName&&x.caseId===d.caseId);if(idx>=0){d={...rows[idx],...d,status:status||rows[idx].status||'작성 중'};rows[idx]=d}else{d.status=status||'작성 중';rows.push(d)} currentId=d.id;setDb(rows);if(notify)toast(status==='제출 완료'?'최종 제출되었습니다.':'임시 저장되었습니다.');renderDashboard();return d}
-function loadMatchingDraft(){let r=db().find(x=>x.className===$('#className').value.trim()&&x.teamName===$('#teamName').value.trim()&&x.caseId===currentCase);if(r)loadRecord(r)}
-function loadRecord(r){currentId=r.id;currentCase=r.caseId;['className','teamName','members','source1','source2','context','respect','critique','consensus','minority'].forEach(id=>$('#'+id).value=r[id]||'');renderCases();renderCaseTextOnly();counts();if(r.feedback)showFeedback(r.feedback)}
-function renderCaseTextOnly(){const c=CASES.find(x=>x.id===currentCase);$('#caseTag').textContent=c.tag;$('#caseTitle').textContent=c.title;$('#caseSituation').textContent=c.situation}
-function aiEvaluate(d){
- const all=(d.context+' '+d.respect+' '+d.critique+' '+d.consensus).toLowerCase();
- const ethics=['인권','생명','평등','자유','안전','교육권','성평등','자기결정','환경','생존권'].filter(k=>all.includes(k)).length;
- const connectors=['그러나','다만','반면','동시에','따라서','때문','근거','조건'].filter(k=>all.includes(k)).length;
- const sourceScore=(d.source1?2:0)+(d.source2?2:0)+(d.source1&&d.source2&&d.source1!==d.source2?1:0);
- const contextScore=Math.min(5,Math.round((d.context.length/90)+((d.context.match(/배경|기능|의미|역사|사회/g)||[]).length/2)));
- const balanceScore=Math.min(5,Math.round((d.respect.length+d.critique.length)/120)+Math.min(2,connectors));
- const ethicsScore=Math.min(5,1+ethics);
- const agreementScore=Math.min(5,Math.round(d.consensus.length/130)+(['판단','이유','개선','조건','존중'].filter(k=>d.consensus.includes(k)).length>2?2:0));
- const scores={context:Math.max(1,contextScore),sources:Math.max(1,sourceScore),ethics:Math.max(1,ethicsScore),balance:Math.max(1,Math.round((balanceScore+agreementScore)/2))};
- const total=Math.round(Object.values(scores).reduce((a,b)=>a+b,0)/20*100);
- let strengths=[],improvements=[];
- if(scores.context>=4)strengths.push('문화의 배경·기능·의미를 비교적 구체적으로 설명했습니다.'); else improvements.push('문화 요소 자체와 그것이 형성된 역사·사회적 맥락을 분리해 더 구체적으로 작성하세요.');
- if(scores.sources>=4)strengths.push('서로 다른 2개 자료를 제시해 교차 검증 요건을 충족했습니다.'); else improvements.push('서로 독립적인 출처 2개를 제시하고, 두 자료가 일치·충돌하는 지점을 기록하세요.');
- if(scores.ethics>=4)strengths.push('보편 윤리 기준을 명시해 판단의 기준이 분명합니다.'); else improvements.push('인권·생명·평등·자기결정권 중 어떤 기준을 적용했는지 문장에 직접 명시하세요.');
- if(scores.balance>=4)strengths.push('존중할 부분과 비판·수정할 부분을 구분해 균형 있게 합의했습니다.'); else improvements.push('‘전면 인정/전면 부정’ 대신 유지할 요소, 제한할 요소, 대체 방안을 나누어 합의안을 보완하세요.');
- const question = scores.ethics<4?'이 합의안이 보호하려는 권리와 제한하려는 권리는 각각 무엇인가요?':scores.context<4?'해당 관습이 공동체 안에서 수행해 온 기능은 무엇이며, 현재에도 같은 기능이 필요한가요?':'소수 의견을 반영하면서도 보편 윤리를 지킬 수 있는 최소 조건은 무엇인가요?';
- return {scores,total,strengths,improvements,question,generatedAt:new Date().toISOString()}
-}
-function showFeedback(f){$('#feedbackBox').style.display='block';$('#feedbackBox').innerHTML=`<h4>AI 피드백 · 종합 ${f.total}점</h4><div class="score-row"><div class="score"><b>${f.scores.context}</b><br>맥락 이해</div><div class="score"><b>${f.scores.sources}</b><br>출처 검증</div><div class="score"><b>${f.scores.ethics}</b><br>윤리 기준</div><div class="score"><b>${f.scores.balance}</b><br>균형·합의</div></div><ul>${f.strengths.map(x=>`<li><b>강점:</b> ${esc(x)}</li>`).join('')}${f.improvements.map(x=>`<li><b>보완:</b> ${esc(x)}</li>`).join('')}<li><b>재질문:</b> ${esc(f.question)}</li></ul><p class="hint">AI 피드백은 최종 정답이 아니라 관점 비교와 성찰을 위한 자료입니다. 모둠의 판단 근거를 우선하세요.</p>`}
-function feedback(){let d=save(false);if(!d)return;if(d.consensus.length<80||d.context.length<60){toast('맥락 설명과 최종 합의안을 조금 더 작성하세요.');return}let f=aiEvaluate(d), rows=db(),i=rows.findIndex(x=>x.id===d.id);rows[i].feedback=f;setDb(rows);showFeedback(f);renderDashboard();toast('AI 피드백이 생성되었습니다.')}
-function counts(){$('#contextCount').textContent=$('#context').value.length;$('#consensusCount').textContent=$('#consensus').value.length}
-function statusClass(s){return s==='제출 완료'?'s-done':s==='작성 중'?'s-progress':'s-empty'}
-function renderDashboard(){let rows=db(),filter=$('#classFilter')?.value||'all';let classes=[...new Set(rows.map(r=>r.className).filter(Boolean))].sort();$('#classFilter').innerHTML='<option value="all">전체 학급</option>'+classes.map(c=>`<option ${c===filter?'selected':''} value="${esc(c)}">${esc(c)}</option>`).join('');let view=filter==='all'?rows:rows.filter(r=>r.className===filter);let submitted=view.filter(r=>r.status==='제출 완료').length;let fbs=view.filter(r=>r.feedback);let avg=fbs.length?Math.round(fbs.reduce((a,r)=>a+r.feedback.total,0)/fbs.length):0;let sourcePct=view.length?Math.round(view.filter(r=>r.source1&&r.source2).length/view.length*100):0;$('#kpiTeams').textContent=new Set(view.map(r=>r.className+'|'+r.teamName)).size;$('#kpiSubmitted').textContent=submitted;$('#kpiScore').textContent=avg;$('#kpiSources').textContent=sourcePct+'%';
- const dims=[['맥락 이해','context'],['출처 검증','sources'],['윤리 기준','ethics'],['균형·합의','balance']];$('#scoreChart').innerHTML=dims.map(([n,k])=>{let v=fbs.length?fbs.reduce((a,r)=>a+r.feedback.scores[k],0)/fbs.length:0;return `<div class="bar-row"><span>${n}</span><div class="bar"><i style="width:${v/5*100}%"></i></div><b>${v.toFixed(1)}</b></div>`}).join('');
- $('#caseChart').innerHTML=CASES.map(c=>{let n=view.filter(r=>r.caseId===c.id).length,max=Math.max(1,...CASES.map(x=>view.filter(r=>r.caseId===x.id).length));return `<div class="bar-row"><span>${c.title.slice(0,9)}</span><div class="bar"><i style="width:${n/max*100}%"></i></div><b>${n}</b></div>`}).join('');
- $('#resultRows').innerHTML=view.length?view.sort((a,b)=>new Date(b.updatedAt)-new Date(a.updatedAt)).map(r=>`<tr><td><b>${esc(r.className)}</b><br>${esc(r.teamName)}<br><span class="hint">${esc(r.members||'')}</span></td><td>${esc(CASES.find(c=>c.id===r.caseId)?.title||'')}</td><td><span class="status ${statusClass(r.status)}">${esc(r.status||'작성 중')}</span></td><td>${[r.source1,r.source2].filter(Boolean).length}/2</td><td>${r.feedback?r.feedback.total+'점':'-'}</td><td>${new Date(r.updatedAt).toLocaleString('ko-KR')}</td><td><button class="btn ghost view" data-id="${r.id}">상세</button></td></tr>`).join(''):'<tr><td colspan="7" class="hint">저장된 결과가 없습니다.</td></tr>'; $$('.view').forEach(b=>b.onclick=()=>openDrawer(b.dataset.id));}
-function openDrawer(id){let r=db().find(x=>x.id===id);if(!r)return;let c=CASES.find(x=>x.id===r.caseId);$('#drawerContent').innerHTML=`<h2>${esc(r.className)} · ${esc(r.teamName)}</h2><p class="hint">${esc(r.members||'참여 학생 미입력')}</p><h3>${esc(c.title)}</h3><p><b>형성 배경·의미</b><br>${esc(r.context).replace(/\n/g,'<br>')}</p><p><b>존중할 부분</b><br>${esc(r.respect).replace(/\n/g,'<br>')}</p><p><b>비판·수정할 부분</b><br>${esc(r.critique).replace(/\n/g,'<br>')}</p><div class="situation"><b>최종 합의안</b><br>${esc(r.consensus).replace(/\n/g,'<br>')}</div><p><b>소수 의견</b><br>${esc(r.minority||'-').replace(/\n/g,'<br>')}</p><p><b>출처</b><br>1. ${esc(r.source1||'-')}<br>2. ${esc(r.source2||'-')}</p>${r.feedback?`<div class="feedback"><h4>AI 피드백 ${r.feedback.total}점</h4><ul>${r.feedback.strengths.map(x=>`<li>${esc(x)}</li>`).join('')}${r.feedback.improvements.map(x=>`<li>${esc(x)}</li>`).join('')}<li><b>재질문:</b> ${esc(r.feedback.question)}</li></ul></div>`:''}<div style="display:flex;gap:8px;margin-top:14px"><button class="btn violet" onclick="regen('${r.id}')">피드백 재생성</button><button class="btn secondary" onclick="editStudent('${r.id}')">학생 화면에서 열기</button></div>`;$('#drawer').classList.add('open');$('#overlay').classList.add('on')}
-window.regen=id=>{let rows=db(),i=rows.findIndex(x=>x.id===id);rows[i].feedback=aiEvaluate(rows[i]);setDb(rows);openDrawer(id);renderDashboard();toast('피드백을 재생성했습니다.')};
-window.editStudent=id=>{let r=db().find(x=>x.id===id);closeDrawer();$$('.tab')[0].click();loadRecord(r)};
-function closeDrawer(){$('#drawer').classList.remove('open');$('#overlay').classList.remove('on')}
-function csv(){let rows=db();if(!rows.length){toast('다운로드할 데이터가 없습니다.');return}let headers=['학급','모둠명','참여학생','사례','상태','출처1','출처2','형성배경과의미','존중할부분','비판수정할부분','최종합의안','소수의견','AI총점','맥락이해','출처검증','윤리기준','균형합의','AI강점','AI보완점','AI재질문','최근저장'];let q=v=>'"'+String(v??'').replace(/"/g,'""').replace(/\r?\n/g,' ')+'"';let lines=[headers.map(q).join(',')];rows.forEach(r=>{let f=r.feedback||{};lines.push([r.className,r.teamName,r.members,CASES.find(c=>c.id===r.caseId)?.title,r.status,r.source1,r.source2,r.context,r.respect,r.critique,r.consensus,r.minority,f.total,f.scores?.context,f.scores?.sources,f.scores?.ethics,f.scores?.balance,(f.strengths||[]).join(' / '),(f.improvements||[]).join(' / '),f.question,new Date(r.updatedAt).toLocaleString('ko-KR')].map(q).join(','))});let blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`문화다양성_합의안_${new Date().toISOString().slice(0,10)}.csv`;a.click();URL.revokeObjectURL(a.href)}
-function seed(){let names=[['1학년 1반','가온 1조'],['1학년 1반','누리 2조'],['1학년 2반','다온 1조'],['1학년 3반','라온 3조'],['1학년 3반','마루 4조']];let rows=names.map((n,i)=>{let c=CASES[i],d={id:crypto.randomUUID(),className:n[0],teamName:n[1],members:'김학생, 이학생, 박학생, 최학생',caseId:c.id,source1:'국제기구 또는 공공기관 자료',source2:'학술·언론 자료',context:'이 문화는 공동체의 역사적 환경과 생계 방식 속에서 형성되었으며, 구성원의 소속감과 질서 유지 기능을 수행해 왔다. 다만 오늘날에는 개인의 권리와 사회 변화에 따라 의미와 기능을 다시 검토할 필요가 있다.',respect:'공동체 정체성과 구성원의 소속감을 유지하는 상징적 의미는 존중할 수 있다.',critique:'개인의 자유와 안전, 평등을 침해하는 강제적 요소는 보편 윤리 기준에서 제한하거나 대체해야 한다.',consensus:'우리는 해당 문화의 역사적 배경과 공동체적 의미는 존중해야 한다고 판단한다. 그러나 개인의 자유로운 선택, 생명과 안전, 평등을 침해하는 절차는 그대로 유지할 수 없다. 당사자의 동의, 안전 기준, 대체 의례를 마련하는 조건으로 문화의 상징적 요소를 계승하는 것이 타당하다.',minority:i%2?'정부 규제보다 공동체 자율 합의가 우선되어야 한다는 의견이 남았다.':'',status:i<4?'제출 완료':'작성 중',updatedAt:new Date(Date.now()-i*3600000).toISOString()};d.feedback=aiEvaluate(d);return d});setDb(rows);renderDashboard();toast('시연 데이터를 생성했습니다.')}
-function demo(){let c=CASES.find(x=>x.id===currentCase);$('#source1').value='국가인권위원회·국제기구 관련 자료';$('#source2').value='대학 연구소 또는 공신력 있는 언론의 해설 자료';$('#context').value=`${c.title}와 관련된 관습은 공동체의 역사적 환경과 사회 구조 속에서 형성되었으며, 구성원의 소속감과 질서 유지 기능을 수행해 왔다. 그러나 현재의 사회 조건과 개인의 권리 기준이 변화했으므로, 전통의 의미와 실제 영향은 구분하여 검토해야 한다.`;$('#respect').value='공동체의 역사와 정체성을 나타내는 상징, 구성원 간 연대와 책임을 확인하는 의미는 존중할 수 있다.';$('#critique').value='당사자의 자유로운 동의가 없거나 생명·안전·평등·교육권을 침해하는 강제적 요소는 보편 윤리 기준에서 제한하고 대체해야 한다.';$('#consensus').value='우리는 이 문화의 역사적 배경과 공동체적 의미는 존중해야 한다고 판단한다. 다만 개인의 자기결정권, 생명과 안전, 평등을 침해하는 방식은 그대로 인정할 수 없다. 당사자의 자발적 동의, 안전 기준, 대체 절차를 마련하는 조건으로 상징적 요소를 계승하는 것이 타당하다.';$('#minority').value='일부 구성원은 외부 기준의 일방적 적용을 우려했으며, 공동체가 개선 절차에 직접 참여해야 한다고 제안했다.';counts()}
-$$('.tab').forEach(t=>t.onclick=()=>{$$('.tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');$$('.panel').forEach(p=>p.classList.remove('active'));$('#'+t.dataset.tab).classList.add('active');if(t.dataset.tab==='teacher')renderDashboard()});
-$('#saveTeam').onclick=()=>{if(validateBase()){save(false);loadMatchingDraft();toast('모둠 정보가 저장되었습니다.')}};$('#saveDraft').onclick=()=>save(true);$('#getFeedback').onclick=feedback;$('#submitWork').onclick=()=>{let d=formData();if(!validateBase())return;if(d.context.length<60||d.consensus.length<100||!d.source1||!d.source2){toast('출처 2개, 맥락 설명, 최종 합의안을 충실히 작성하세요.');return}if(!db().find(x=>x.id===d.id)?.feedback){let f=aiEvaluate(d),rows=db(),idx=rows.findIndex(x=>x.id===d.id);d.feedback=f;if(idx>=0)rows[idx]={...rows[idx],...d};else rows.push({...d,status:'작성 중'});setDb(rows);showFeedback(f)}save(true,'제출 완료')};
-$('#exportCsv').onclick=csv;$('#seedData').onclick=seed;$('#resetData').onclick=()=>{if(confirm('모든 모둠 데이터를 삭제할까요?')){localStorage.removeItem(KEY);renderDashboard();toast('삭제했습니다.')}};$('#classFilter').onchange=renderDashboard;$('#closeDrawer').onclick=closeDrawer;$('#overlay').onclick=closeDrawer;$('#loadDemo').onclick=demo;['context','consensus'].forEach(id=>$('#'+id).addEventListener('input',counts));
-renderCases();renderCase();renderDashboard();
-</script>
-</body>
-</html>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+  import { getDatabase, ref, set, get, child, onValue } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCn6-TLLGpXL9667O5eiuvNIS6aIc0RG1U",
+    authDomain: "social-studies-39d79.firebaseapp.com",
+    databaseURL: "https://social-studies-39d79-default-rtdb.asia-southeast1.firebasedatabase.app/",
+    projectId: "social-studies-39d79",
+    storageBucket: "social-studies-39d79.firebasestorage.app",
+    messagingSenderId: "408626062908",
+    appId: "1:408626062908:web:6b32b876ce8943a0b2c539"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const database = getDatabase(app);
+  const dbPath = ref(database, 'culture_consensus_app_v1');
+
+  // 앱 로직 상수
+  const CASES=[
+    {id:'case1',tag:'음식 문화',title:'이누이트족의 날고기 식문화',desc:'극지방 이누이트족은 비타민 섭취와 열량 확보를 위해 사냥한 동물을 날것으로 먹는 문화가 있습니다. 일부 동물보호 단체는 잔인하다며 비판합니다.'},
+    {id:'case2',tag:'종교/의복',title:'공공장소에서의 히잡 착용 논란',desc:'일부 유럽 국가에서는 학교 등 공공장소에서 종교적 상징인 히잡 착용을 금지하는 법을 제정했습니다. 세속주의(정교분리)와 여성 억압 방지가 이유지만, 종교의 자유 침해라는 반발도 있습니다.'},
+    {id:'case3',tag:'장례 문화',title:'파푸아뉴기니의 조장(새에게 시신을 맡김)과 화장 논란',desc:'전통적으로 시신을 자연에 돌려보내는 조장(鳥葬)을 해왔으나, 전염병 문제와 근대화의 영향으로 정부가 화장을 강제하려 합니다.'},
+    {id:'case4',tag:'축제/동물',title:'스페인 투우와 동물권',desc:'투우는 스페인의 오랜 역사와 정체성을 담은 전통 예술로 여겨져 왔습니다. 하지만 동물을 오락을 위해 고통스럽게 죽인다는 점에서 동물권 단체의 폐지 시위가 거셉니다.'},
+    {id:'case5',tag:'소수 민족',title:'카얀족의 목걸이 문화',desc:'미얀마 카얀족 여성들은 어릴 때부터 놋쇠 고리를 목에 채워 목을 길게 만듭니다. 아름다움과 전통의 상징이지만, 신체 훼손이자 상업적 관광 상품화라는 윤리적 비판이 있습니다.'}
+  ];
+  const PROMPT=`당신은 고등학교 사회과 교사입니다. 학생 모둠이 '문화 상대주의와 보편 윤리'를 주제로 작성한 합의안을 평가하세요.
+아래 4가지 루브릭에 따라 1~5점(정수)을 부여하고, 총평(칭찬 1문장, 개선점 1문장)을 작성하세요.
+절대 다른 말은 하지 말고 아래 JSON 형식만 반환하세요.
+{"c1":점수, "c2":점수, "c3":점수, "c4":점수, "comment":"총평"}
+[루브릭]
+c1(맥락): 문화의 발생 배경(환경/역사/사회)을 편견 없이 타당하게 추론했는가?
+c2(윤리): 보편 윤리(인권, 생명 존중 등)의 기준을 명확히 적용하여 문제점을 분석했는가?
+c3(갈등): 관련된 당사자(전통 지지자 vs 비판자)의 입장을 다각적이고 논리적으로 파악했는가?
+c4(합의): 문화 존중과 보편 윤리를 균형있게 절충하여 현실적이고 타당한 대안(합의안)을 제시했는가?`;
+
+  const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+  let currentCase='case1'; let currentId=null;
+
+  // Firebase 실시간 동기화용 배열
+  let cachedData = [];
+  let isFirstLoad = true;
+
+  onValue(dbPath, (snapshot) => {
+    const data = snapshot.val();
+    cachedData = data ? Object.values(data) : [];
+    renderDashboard();
+    
+    if (isFirstLoad) {
+      renderCases();
+      renderCase();
+      loadMatchingDraft(); // URL 파라미터나 기존 localStorage 기록이 있으면 로드
+      isFirstLoad = false;
+    } else if (currentId) {
+      // 실시간 업데이트 (다른 사람이 저장 시 덮어쓰기 위험이 있지만 간단한 구현 유지)
+      // loadMatchingDraft(); 
+    }
+  });
+
+  function db(){ return cachedData; }
+  
+  function setDb(v){
+    const dict = {};
+    v.forEach(item => { dict[item.id] = item; });
+    set(dbPath, dict); // Firebase 덮어쓰기
+  }
+
+  const toast=m=>{$('#ts').innerText=m;$('#ts').classList.add('on');setTimeout(()=>$('#ts').classList.remove('on'),2000)};   const genId=()=>Math.random().toString(36).substr(2,9);      $$('.tab').forEach(b=>b.onclick=e=>{$$('.tab').forEach(t=>t.classList.remove('active'));e.target.classList.add('active');$$('.panel').forEach(p=>p.classList.remove('active'));$('#'+e.target.dataset.tab).classList.add('active');if(e.target.dataset.tab==='teacher')renderDashboard();});
+  
+  ['context','ethics','conflict','consensus'].forEach(k=>{$제공해주신 Firebase Realtime Database 주소로 데이터를 저장할 수 있도록 즉시 실행 가능한 완성된 코드를 제공해 드립니다. 
+
+보안 및 환경상의 이유로 AI가 직접 외부 서버에 접속하여 데이터를 기록할 수는 없으나, 아래의 코드 스니펫 중 선호하는 환경의 코드를 복사하여 실행하시면 해당 URL에 데이터를 완벽하게 저장할 수 있습니다. Firebase Realtime Database의 REST API 규칙에 따라 엔드포인트 URL 끝에 반드시 `.json`을 붙여야 합니다.
+
+### 1. JavaScript (Fetch API) 환경
+웹 프론트엔드 또는 Node.js 환경에서 가장 빠르고 간단하게 데이터를 저장(PUT)하는 방법입니다.
+
+```javascript
+// 저장할 대상 URL (끝에 저장할 노드 이름과 .json 추가)
+const databaseUrl = "[https://social-studies-39d79-default-rtdb.asia-southeast1.firebasedatabase.app/lessons.json](https://social-studies-39d79-default-rtdb.asia-southeast1.firebasedatabase.app/lessons.json)";
+
+// 저장할 데이터 객체
+const lessonData = {
+  subject: "경제",
+  topic: "시장 경제의 이해",
+  timestamp: new Date().toISOString()
+};
+
+// REST API를 통한 데이터 저장 요청
+fetch(databaseUrl, {
+  method: "PUT", // POST를 사용하면 고유 ID가 자동으로 생성되며 목록에 추가됩니다.
+  headers: {
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify(lessonData)
+})
+.then(response => response.json())
+.then(data => console.log("데이터 저장 성공:", data))
+.catch(error => console.error("데이터 저장 실패:", error));
